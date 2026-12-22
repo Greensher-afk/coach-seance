@@ -1,0 +1,14 @@
+require('./progression.js'); const a=require('assert'),{suggestion:g,e1rm}=Progression;
+const ex={series:3,min:8,max:12,rir:2,pas:2.5}, s=(kg,r,rir=2)=>r.map(reps=>({kg,reps,rir}));
+a.equal(g(ex,[]).sens,'nouveau');
+a.deepEqual([g(ex,[s(60,[12,12,12])]).kg,g(ex,[s(60,[12,12,12])]).reps],[62.5,10]);
+a.equal(g(ex,[s(60,[12,12,12],1)]).kg,62.5);
+a.equal(g(ex,[s(60,[12,12,12],0)]).kg,60,'trop près de l échec');
+a.equal(g(ex,[s(60,[12,12])]).kg,60,'séance incomplète');
+a.equal(g(ex,[s(60,[10,9,9])]).reps,10);
+a.equal(g(ex,[s(60,[8,7,6])]).kg,60,'un seul échec');
+a.equal(g(ex,[s(60,[8,7,6]),s(60,[8,7,7])]).kg,57.5);
+a.equal(g(ex,[s(10,[7,7,7]),s(10,[7,7,7])]).kg,7.5,'la baisse baisse vraiment');
+a.equal(e1rm({kg:100,reps:1}),100); a.equal(e1rm({kg:60,reps:15}),null);
+a.equal(g({...ex,pas:2},[s(10,[12,12,12])]).reps,8,'gros saut : bas de fourchette');
+console.log('ok');
