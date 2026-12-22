@@ -1,0 +1,62 @@
+// Bibliothèque : clé | nom | muscle principal | muscles secondaires | matériel | reps min-max | autres noms (recherche)
+// Matériel : b barre, h haltères, m machine, p poulie, c poids du corps. Il fixe le pas de charge.
+(function (root) {
+  const PAS = { b: 2.5, h: 2, m: 5, p: 2.5, c: 2.5 }, MAT = { b: 'barre', h: 'haltères', m: 'machine', p: 'poulie', c: 'poids du corps' };
+  const L = `couche|Développé couché|Pectoraux|Triceps,Épaules|b|8-12|bench press dc
+dhalt|Développé couché haltères|Pectoraux|Triceps,Épaules|h|8-12|bench dumbbell
+incl|Développé incliné haltères|Pectoraux|Triceps,Épaules|h|8-12|incline
+inclb|Développé incliné barre|Pectoraux|Triceps,Épaules|b|8-12|incline bench
+chest|Presse pectoraux|Pectoraux|Triceps,Épaules|m|8-12|chest press machine convergente
+pec|Pec deck|Pectoraux||m|10-15|butterfly fly ecarte machine
+ecart|Écarté poulie|Pectoraux||p|10-15|cable fly vis a vis crossover
+pompes|Pompes|Pectoraux|Triceps,Épaules|c|8-15|push up
+dips|Dips|Pectoraux|Triceps|c|6-12|barres paralleles
+rowing|Rowing poulie|Dos|Biceps|p|8-12|tirage horizontal seated row
+rowh|Rowing haltère|Dos|Biceps|h|8-12|bucheron row
+rowb|Rowing barre|Dos|Biceps|b|8-12|bent over row
+rowm|Rowing machine|Dos|Biceps|m|8-12|row
+tirage|Tirage vertical|Dos|Biceps|p|8-12|lat pulldown poulie haute
+tract|Tractions|Dos|Biceps|c|5-10|pull up chin up
+pullo|Pull-over poulie|Dos||p|10-15|pullover
+epaules|Développé militaire haltères|Épaules|Triceps|h|8-12|shoulder press
+milb|Développé militaire barre|Épaules|Triceps|b|6-10|overhead press ohp
+shm|Presse épaules|Épaules|Triceps|m|8-12|shoulder press machine
+elev|Élévations latérales|Épaules||h|12-15|lateral raise
+elevp|Élévations latérales poulie|Épaules||p|12-15|lateral raise cable
+face|Face pull|Épaules|Dos|p|12-15|arriere epaule
+ois|Oiseau|Épaules|Dos|h|12-15|reverse fly rear delt
+presse|Presse à cuisses|Quadriceps|Fessiers|m|8-12|leg press
+squat|Squat|Quadriceps|Fessiers|b|6-10|back squat
+hack|Hack squat|Quadriceps|Fessiers|m|8-12|
+gobl|Goblet squat|Quadriceps|Fessiers|h|8-12|
+fentes|Fentes|Quadriceps|Fessiers|h|8-12|lunges
+bulg|Squat bulgare|Quadriceps|Fessiers|h|8-12|split squat
+legx|Leg extension|Quadriceps||m|10-15|
+leg|Leg curl|Ischios||m|10-15|ischio
+rdl|Soulevé de terre roumain|Ischios|Fessiers,Dos|b|8-12|rdl romanian deadlift
+sdt|Soulevé de terre|Ischios|Fessiers,Dos|b|4-8|deadlift sdt
+hip|Hip thrust|Fessiers|Ischios|b|8-12|
+abd|Abducteurs|Fessiers||m|12-15|abduction
+mol|Mollets debout|Mollets||m|10-15|calf raise
+mola|Mollets assis|Mollets||m|10-15|calf raise
+curl|Curl haltères|Biceps||h|8-12|
+curlb|Curl barre|Biceps||b|8-12|ez
+curlm|Curl marteau|Biceps||h|8-12|hammer
+curlp|Curl poulie|Biceps||p|10-15|
+trip|Extension triceps poulie|Triceps||p|10-15|pushdown corde
+barre|Barre au front|Triceps||b|8-12|skull crusher
+overh|Extension triceps nuque|Triceps||h|10-15|overhead
+crunch|Crunch poulie|Abdos||p|10-15|
+releve|Relevés de jambes|Abdos||c|8-15|leg raise`;
+  const cree = (nom, p, s, mat, min, max, mots) => ({ nom, p: [p], s, mat: MAT[mat] || '', series: 3, min, max, rir: 2, pas: PAS[mat] || 2.5, repos: s.length ? 150 : 90, u: mat === 'h' ? 'par haltère' : '', mots });
+  const EX = {};
+  for (const l of L.split('\n')) { const [k, nom, p, s, mat, r, mots] = l.split('|'), [a, b] = r.split('-').map(Number); EX[k] = cree(nom, p, s ? s.split(',') : [], mat, a, b, mots); }
+  const plat = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim();
+  // Chaque mot tapé doit débuter un mot du nom, du muscle, du matériel ou des autres noms.
+  function chercher(texte, muscle) {
+    const mots = plat(texte).split(' ').filter(Boolean);
+    return Object.keys(EX).filter(k => { const x = EX[k]; if (muscle && x.p[0] !== muscle) return false;
+      const c = ' ' + plat([x.nom, x.p[0], x.mat, x.mots].join(' ')); return mots.every(m => c.includes(' ' + m)); });
+  }
+  root.Exercices = { EX, cree, plat, chercher };
+})(typeof window === 'undefined' ? globalThis : window);
