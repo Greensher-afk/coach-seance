@@ -2,7 +2,7 @@
 // Matériel : b barre, h haltères, m machine, p poulie, c poids du corps. Il fixe le pas de charge.
 (function (root) {
   const PAS = { b: 2.5, h: 2, m: 5, p: 2.5, c: 2.5 }, MAT = { b: 'barre', h: 'haltères', m: 'machine', p: 'poulie', c: 'poids du corps' };
-  const L = `couche|Développé couché|Pectoraux|Triceps,Épaules|b|8-12|bench press dc
+  const L = `couche|Développé couché|Pectoraux|Triceps,Épaules|b|8-12|bench press dc pecs
 dhalt|Développé couché haltères|Pectoraux|Triceps,Épaules|h|8-12|bench dumbbell
 incl|Développé incliné haltères|Pectoraux|Triceps,Épaules|h|8-12|incline
 inclb|Développé incliné barre|Pectoraux|Triceps,Épaules|b|8-12|incline bench
@@ -52,11 +52,16 @@ releve|Relevés de jambes|Abdos||c|8-15|leg raise`;
   const EX = {};
   for (const l of L.split('\n')) { const [k, nom, p, s, mat, r, mots] = l.split('|'), [a, b] = r.split('-').map(Number); EX[k] = cree(nom, p, s ? s.split(',') : [], mat, a, b, mots); }
   const plat = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim();
+  // Une lettre fausse, en trop ou oubliée (deux pour les mots longs).
+  const ecart = (a, b) => { let l = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(l[j] + 1, n[j - 1] + 1, l[j - 1] + (a[i - 1] !== b[j - 1])); l = n; } return l[b.length]; };
+  const proche = (m, w) => m.length > 3 && ecart(m, w) <= (m.length > 7 ? 2 : 1);
   // Chaque mot tapé doit débuter un mot du nom, du muscle, du matériel ou des autres noms.
   function chercher(texte, muscle) {
     const mots = plat(texte).split(' ').filter(Boolean);
-    return Object.keys(EX).filter(k => { const x = EX[k]; if (muscle && x.p[0] !== muscle) return false;
-      const c = ' ' + plat([x.nom, x.p[0], x.mat, x.mots].join(' ')); return mots.every(m => c.includes(' ' + m)); });
+    const filtre = ok => Object.keys(EX).filter(k => { const x = EX[k]; if (muscle && x.p[0] !== muscle) return false;
+      const c = plat([x.nom, x.p[0], x.mat, x.mots].join(' ')).split(' '); return mots.every(m => c.some(w => ok(m, w))); });
+    const exact = filtre((m, w) => w.startsWith(m));
+    return exact.length ? exact : filtre((m, w) => w.startsWith(m) || proche(m, w));
   }
   root.Exercices = { EX, cree, plat, chercher };
 })(typeof window === 'undefined' ? globalThis : window);
